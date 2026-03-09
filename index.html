@@ -1,0 +1,626 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Desempenho+</title>
+
+<!-- FONTS -->
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&family=Plus+Jakarta+Sans:wght@600;800&display=swap" rel="stylesheet">
+
+<!-- ICONS -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+<!-- CHART -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<style>
+
+:root{
+--primary:#6366f1;
+--secondary:#a855f7;
+--bg:#f1f5f9;
+--text:#0f172a;
+--card:white;
+--transition:0.3s;
+}
+
+.dark{
+--bg:#0f172a;
+--text:#f1f5f9;
+--card:#1e293b;
+}
+
+*{
+box-sizing:border-box;
+margin:0;
+padding:0;
+font-family:'Inter',sans-serif;
+}
+
+body{
+background:var(--bg);
+color:var(--text);
+transition:0.4s;
+}
+
+button{
+cursor:pointer;
+border:none;
+}
+
+.hidden{
+display:none;
+}
+
+.container{
+max-width:1200px;
+margin:auto;
+padding:20px;
+}
+
+.card{
+background:var(--card);
+padding:20px;
+border-radius:16px;
+box-shadow:0 10px 30px rgba(0,0,0,0.08);
+transition:var(--transition);
+}
+
+.card:hover{
+transform:translateY(-4px);
+}
+
+.grid{
+display:grid;
+grid-template-columns:repeat(auto-fit,minmax(200px,1fr));
+gap:20px;
+}
+
+.stat{
+font-size:28px;
+font-weight:800;
+color:var(--primary);
+}
+
+.progress{
+height:10px;
+background:#e2e8f0;
+border-radius:10px;
+overflow:hidden;
+margin-top:10px;
+}
+
+.progress-bar{
+height:100%;
+width:0%;
+background:linear-gradient(90deg,var(--primary),var(--secondary));
+transition:1s;
+}
+
+header{
+display:flex;
+justify-content:space-between;
+align-items:center;
+margin-bottom:30px;
+}
+
+.logo{
+font-family:'Plus Jakarta Sans',sans-serif;
+font-size:28px;
+background:linear-gradient(90deg,var(--primary),var(--secondary));
+-webkit-background-clip:text;
+-webkit-text-fill-color:transparent;
+}
+
+input{
+padding:12px;
+border-radius:10px;
+border:1px solid #cbd5e1;
+}
+
+.btn{
+padding:12px 20px;
+border-radius:10px;
+background:linear-gradient(90deg,var(--primary),var(--secondary));
+color:white;
+font-weight:600;
+}
+
+.login{
+display:flex;
+align-items:center;
+justify-content:center;
+height:100vh;
+}
+
+.login-card{
+width:350px;
+text-align:center;
+}
+
+.login-card input{
+width:100%;
+margin-top:15px;
+}
+
+.login-card button{
+width:100%;
+margin-top:10px;
+}
+
+.timer{
+font-size:40px;
+text-align:center;
+margin:20px 0;
+font-weight:800;
+}
+
+.table{
+width:100%;
+margin-top:20px;
+border-collapse:collapse;
+}
+
+.table td,.table th{
+padding:10px;
+border-top:1px solid #e2e8f0;
+}
+
+.badges{
+display:flex;
+gap:10px;
+font-size:24px;
+margin-top:10px;
+}
+
+.toast{
+position:fixed;
+bottom:20px;
+right:20px;
+background:var(--primary);
+color:white;
+padding:12px 20px;
+border-radius:10px;
+transform:translateX(200%);
+transition:0.4s;
+}
+
+.toast.show{
+transform:translateX(0);
+}
+
+</style>
+</head>
+
+<body>
+
+<div id="toast" class="toast">Mensagem</div>
+
+<!-- LOGIN -->
+<section id="login" class="login">
+
+<div class="card login-card">
+
+<h1 class="logo">Desempenho+</h1>
+
+<p>Como devemos te chamar?</p>
+
+<input id="nameInput" placeholder="Seu nome">
+
+<button class="btn" onclick="start()">Começar</button>
+
+</div>
+
+</section>
+
+<!-- APP -->
+
+<section id="app" class="hidden">
+
+<div class="container">
+
+<header>
+
+<h2 id="welcome"></h2>
+
+<div>
+
+🔥 <span id="streak">0</span>
+
+<button onclick="toggleDark()">
+<i class="fa fa-moon"></i>
+</button>
+
+</div>
+
+</header>
+
+<div class="grid">
+
+<div class="card">
+
+<p>Total estudado</p>
+
+<div class="stat" id="totalTime">0m</div>
+
+</div>
+
+<div class="card">
+
+<p>Nível</p>
+
+<div class="stat" id="level">Iniciante</div>
+
+<div class="progress">
+
+<div id="levelBar" class="progress-bar"></div>
+
+</div>
+
+</div>
+
+<div class="card">
+
+<p>Meta diária</p>
+
+<div class="stat"><span id="today">0</span>/60</div>
+
+<div class="progress">
+
+<div id="goalBar" class="progress-bar"></div>
+
+</div>
+
+</div>
+
+</div>
+
+<br>
+
+<div class="grid">
+
+<div class="card">
+
+<h3>Nova sessão</h3>
+
+<input id="subject" placeholder="Matéria">
+
+<input id="minutes" type="number" placeholder="Minutos">
+
+<br><br>
+
+<button class="btn" onclick="addSession()">Adicionar</button>
+
+</div>
+
+<div class="card">
+
+<h3>Pomodoro</h3>
+
+<div id="timer" class="timer">25:00</div>
+
+<button onclick="startTimer()" class="btn">
+Iniciar
+</button>
+
+<button onclick="resetTimer()" class="btn">
+Reset
+</button>
+
+</div>
+
+</div>
+
+<div class="card">
+
+<h3>Histórico</h3>
+
+<table class="table">
+
+<thead>
+
+<tr>
+<th>Matéria</th>
+<th>Min</th>
+<th></th>
+</tr>
+
+</thead>
+
+<tbody id="sessions"></tbody>
+
+</table>
+
+</div>
+
+<div class="card">
+
+<h3>Progresso semanal</h3>
+
+<canvas id="chart"></canvas>
+
+</div>
+
+<div class="card">
+
+<h3>Conquistas</h3>
+
+<div class="badges">
+
+<span id="b1">🥇</span>
+<span id="b2">🔥</span>
+<span id="b3">📚</span>
+<span id="b4">👑</span>
+
+</div>
+
+</div>
+
+</div>
+
+</section>
+
+<script>
+
+let data={
+name:"",
+sessions:[],
+goal:60,
+streak:0,
+dark:false
+}
+
+let timer=1500
+let interval=null
+
+function save(){
+localStorage.setItem("desempenho",JSON.stringify(data))
+}
+
+function load(){
+
+let d=localStorage.getItem("desempenho")
+
+if(d){
+
+data=JSON.parse(d)
+
+document.getElementById("login").classList.add("hidden")
+document.getElementById("app").classList.remove("hidden")
+
+update()
+
+}
+
+}
+
+load()
+
+function start(){
+
+let n=document.getElementById("nameInput").value
+
+if(!n)return
+
+data.name=n
+
+save()
+
+location.reload()
+
+}
+
+function update(){
+
+document.getElementById("welcome").innerText="Olá "+data.name
+
+if(data.dark)document.body.classList.add("dark")
+
+let total=data.sessions.reduce((a,b)=>a+b.min,0)
+
+document.getElementById("totalTime").innerText=total+"m"
+
+let level="Iniciante"
+
+if(total>300)level="Focado"
+if(total>1000)level="Avançado"
+if(total>3000)level="Mestre"
+
+document.getElementById("level").innerText=level
+
+document.getElementById("levelBar").style.width=Math.min(total/3000*100,100)+"%"
+
+let todayMins=0
+
+let today=new Date().toLocaleDateString()
+
+data.sessions.forEach(s=>{
+
+if(s.date==today)todayMins+=s.min
+
+})
+
+document.getElementById("today").innerText=todayMins
+
+document.getElementById("goalBar").style.width=Math.min(todayMins/data.goal*100,100)+"%"
+
+renderSessions()
+
+renderChart()
+
+}
+
+function addSession(){
+
+let sub=document.getElementById("subject").value
+let min=parseInt(document.getElementById("minutes").value)
+
+if(!sub||!min)return
+
+data.sessions.unshift({
+
+subject:sub,
+min:min,
+date:new Date().toLocaleDateString()
+
+})
+
+save()
+
+update()
+
+toast("Sessão adicionada!")
+
+}
+
+function renderSessions(){
+
+let list=document.getElementById("sessions")
+
+list.innerHTML=""
+
+data.sessions.forEach((s,i)=>{
+
+let tr=document.createElement("tr")
+
+tr.innerHTML=`
+<td>${s.subject}</td>
+<td>${s.min}</td>
+<td><button onclick="removeSession(${i})"><i class="fa fa-trash"></i></button></td>
+`
+
+list.appendChild(tr)
+
+})
+
+}
+
+function removeSession(i){
+
+data.sessions.splice(i,1)
+
+save()
+
+update()
+
+}
+
+function renderChart(){
+
+let ctx=document.getElementById("chart")
+
+let last7=[]
+
+for(let i=6;i>=0;i--){
+
+let d=new Date()
+
+d.setDate(d.getDate()-i)
+
+let date=d.toLocaleDateString()
+
+let mins=data.sessions
+.filter(s=>s.date==date)
+.reduce((a,b)=>a+b.min,0)
+
+last7.push(mins)
+
+}
+
+new Chart(ctx,{
+
+type:"line",
+
+data:{
+labels:["6d","5d","4d","3d","2d","1d","Hoje"],
+datasets:[{
+
+data:last7,
+borderColor:"#6366f1",
+backgroundColor:"rgba(99,102,241,0.2)",
+fill:true
+
+}]
+
+},
+
+options:{
+plugins:{legend:{display:false}}
+}
+
+})
+
+}
+
+function startTimer(){
+
+if(interval)return
+
+interval=setInterval(()=>{
+
+timer--
+
+let m=Math.floor(timer/60)
+let s=timer%60
+
+document.getElementById("timer").innerText=
+String(m).padStart(2,"0")+":"+String(s).padStart(2,"0")
+
+if(timer<=0){
+
+clearInterval(interval)
+
+interval=null
+
+timer=1500
+
+toast("Hora da pausa!")
+
+new Audio("https://actions.google.com/sounds/v1/alarms/alarm_clock.ogg").play()
+
+}
+
+},1000)
+
+}
+
+function resetTimer(){
+
+clearInterval(interval)
+
+interval=null
+
+timer=1500
+
+document.getElementById("timer").innerText="25:00"
+
+}
+
+function toggleDark(){
+
+data.dark=!data.dark
+
+save()
+
+location.reload()
+
+}
+
+function toast(msg){
+
+let t=document.getElementById("toast")
+
+t.innerText=msg
+
+t.classList.add("show")
+
+setTimeout(()=>t.classList.remove("show"),3000)
+
+}
+
+</script>
+
+</body>
+</html>
